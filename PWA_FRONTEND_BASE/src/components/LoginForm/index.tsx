@@ -4,13 +4,24 @@ import { Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import styles from "./styles.module.scss";
 import { login } from "../../service/api/auth";
-
-const LoginForm = ({ title, role, data }) => {
+export interface LoginFormProps {
+  title: string;
+  role: string;
+  data?: {
+    qrToken?: string;
+  };
+}
+interface LoginData {
+  name?: string;
+  password?: string;
+  qrToken?: string;
+}
+const LoginForm = ({ title, role, data }: LoginFormProps) => {
   const { register, handleSubmit } = useForm();
   const [isLogged, setLogged] = useState(false);
 
-  const authenticate = (data) => {
-    login(data)
+const authenticate = (data: LoginData) => {
+      login(data)
       .then((response) => {
         if (response.auth) {
           setLogged(response.auth);
@@ -23,7 +34,7 @@ const LoginForm = ({ title, role, data }) => {
       });
   };
 
-  const onSubmit = (data) => authenticate(data);
+  const onSubmit = (data: LoginData) => authenticate(data);
 
   useEffect(() => {
     if (data?.qrToken) {
@@ -48,7 +59,6 @@ const LoginForm = ({ title, role, data }) => {
             <label className={styles.label} htmlFor="name">Name:</label>
             <input
               id="name"
-              name="name"
               required
               {...register("name")}
             />
@@ -57,7 +67,6 @@ const LoginForm = ({ title, role, data }) => {
             <label className={styles.label} htmlFor="password">Password:</label>
             <input
               id="password"
-              name="password"
               type="password"
               required
               {...register("password")}

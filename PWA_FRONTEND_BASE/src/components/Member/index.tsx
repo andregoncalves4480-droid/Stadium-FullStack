@@ -1,27 +1,37 @@
-import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { Container, Row, Col, Button } from 'reactstrap';
-import styles from './styles.module.scss';
-import { CameraMedia } from '../CameraMedia';
-import { usePostData } from '../AdminPage/hooks/usePostData';
-import { useGetMember } from '../../service/api/useGetMember';
-import { getMember, createMember } from '../../service/api/member';
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { Container, Row, Col, Button } from "reactstrap";
+import styles from "./styles.module.scss";
+import { CameraMedia } from "../CameraMedia";
+import { usePostData } from "../AdminPage/hooks/usePostData";
+import { useGetMember } from "../../service/api/useGetMember";
+import { getMember, createMember } from "../../service/api/member";
+interface MemberProps {
+  user: {
+    _id: string;
+    role?: {
+      scope: string[];
+    };
+  };
+}
 
-export const Member = ({ user }) => {
+interface MemberFormData {
+  taxNumber: string;
+}
+export const Member = ({ user }: MemberProps) => {
   const [showForm, setShowForm] = useState(false);
-  const [imageSrc, setImageSrc] = useState(null);
-
-  const { isLoading: isLoadingPost, addData } = usePostData((data) =>
-    createMember(user._id, data)
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const { isLoading: isLoadingPost, addData } = usePostData(
+    (data: MemberFormData) => createMember(user._id, data),
   );
 
   const { member } = useGetMember(getMember, user._id);
 
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset } = useForm<MemberFormData>();
 
-  const isMember = user.role ? user.role.scope.includes('member') : false;
+  const isMember = user.role ? user.role.scope.includes("member") : false;
 
-  const addMember = (data) => {
+  const addMember = (data: MemberFormData) => {
     const body = {
       ...data,
       base64image: imageSrc,
@@ -32,17 +42,16 @@ export const Member = ({ user }) => {
   useEffect(() => {
     if (isMember) {
       // reset form with user data
-      reset(member);
+      reset({
+        taxNumber: member.taxNumber,
+      });
     }
   }, [member, isMember]);
 
-    // Se ainda não é member e não clicou no botão → mostra só o botão
+  // Se ainda não é member e não clicou no botão → mostra só o botão
   if (!showForm && !isMember) {
     return (
-      <Button
-        className={styles.button}
-        onClick={() => setShowForm(true)}
-      >
+      <Button className={styles.button} onClick={() => setShowForm(true)}>
         Be a Member
       </Button>
     );
@@ -65,7 +74,7 @@ export const Member = ({ user }) => {
                 {member?.photo && (
                   <img
                     alt="Member"
-                    src={`/${member.photo.replace(/^\/+/, '')}`}
+                    src={`/${member.photo.replace(/^\/+/, "")}`}
                   />
                 )}
               </div>
@@ -83,10 +92,7 @@ export const Member = ({ user }) => {
         <Col className={styles.column}>
           <h3>Become a Member</h3>
           <div className={styles.container}>
-            <form
-              className={styles.form}
-              onSubmit={handleSubmit(addMember)}
-            >
+            <form className={styles.form} onSubmit={handleSubmit(addMember)}>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="taxNumber">
                   Tax Number:
@@ -94,7 +100,6 @@ export const Member = ({ user }) => {
                 <input
                   id="taxNumber"
                   type="text"
-                  name="taxNumber"
                   required
                   {...register("taxNumber")}
                 />
