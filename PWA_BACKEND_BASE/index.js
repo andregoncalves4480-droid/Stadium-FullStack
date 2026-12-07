@@ -6,7 +6,8 @@ const path = require("path");
 const socketIo = require("socket.io");
 const cors = require("cors");
 const config = require("./config");
-
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./doc/api.json");
 const port = process.env.PORT || 3000;
 const hostname = "0.0.0.0";
 
@@ -41,6 +42,7 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use(router.init(io));
 app.use("/images", express.static(path.join(__dirname, "images")));
 
